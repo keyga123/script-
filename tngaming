@@ -1,0 +1,391 @@
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- THÔNG TIN KẾT NỐI SUPABASE & BLOGGER
+local SUPABASE_URL = "https://gfkadwepacfldchaabsn.supabase.co"
+local SUPABASE_KEY = "sb_publishable_zqcU8OR7rabp_KrzGyvBuw_MOcPaljs"
+local BLOGGER_LINK = "https://tieb0iedbd8uhsb.blogspot.com/2026/10/gagaming-vuot-link-lay-key-box-sizing_01383317790.html?m=1"
+
+-- Hàm kiểm tra Key trên Supabase
+local function CheckKeyValid(inputKey)
+    local url = SUPABASE_URL .. "/rest/v1/keys?key_code=eq." .. inputKey .. "&select=key_code"
+    
+    local success, response = pcall(function()
+        return game:HttpGet(url, true, {
+            ["apikey"] = SUPABASE_KEY,
+            ["Authorization"] = "Bearer " .. SUPABASE_KEY
+        })
+    end)
+    
+    if success and response then
+        local data = HttpService:JSONDecode(response)
+        if type(data) == "table" and #data > 0 then
+            return true
+        end
+    end
+    return false
+end
+
+-- Xóa UI cũ nếu có
+if PlayerGui:FindFirstChild("GaGamingCustomHub") then
+    PlayerGui.GaGamingCustomHub:Destroy()
+end
+
+local function CopyLink(text, title)
+    if setclipboard then setclipboard(text)
+    elseif toclipboard then toclipboard(text) end
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = title or "Thông báo",
+            Text = "Đã sao chép vào bộ nhớ tạm!",
+            Duration = 3
+        })
+    end)
+end
+
+-- =========================================================================
+-- 1. GIAO DIỆN NHẬP KEY (KEY SYSTEM)
+-- =========================================================================
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "GaGamingCustomHub"
+KeyGui.ResetOnSpawn = false
+KeyGui.Parent = PlayerGui
+
+local KeyFrame = Instance.new("Frame", KeyGui)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+KeyFrame.Position = UDim2.new(0.5, -160, 0.5, -100)
+KeyFrame.Size = UDim2.new(0, 320, 0, 200)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 12)
+
+local KeyTitle = Instance.new("TextLabel", KeyFrame)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Position = UDim2.new(0, 15, 0, 15)
+KeyTitle.Size = UDim2.new(1, -30, 0, 30)
+KeyTitle.Font = Enum.Font.SourceSansBold
+KeyTitle.Text = "TN GAMING - XÁC THỰC KEY"
+KeyTitle.TextColor3 = Color3.fromRGB(56, 189, 248)
+KeyTitle.TextSize = 16
+KeyTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local KeyBoxInput = Instance.new("TextBox", KeyFrame)
+KeyBoxInput.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
+KeyBoxInput.Position = UDim2.new(0, 15, 0, 60)
+KeyBoxInput.Size = UDim2.new(1, -30, 0, 40)
+KeyBoxInput.Font = Enum.Font.SourceSans
+KeyBoxInput.PlaceholderText = "Nhập mã Key 24h của bạn..."
+KeyBoxInput.Text = ""
+KeyBoxInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBoxInput.TextSize = 14
+Instance.new("UICorner", KeyBoxInput).CornerRadius = UDim.new(0, 8)
+
+local SubmitBtn = Instance.new("TextButton", KeyFrame)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+SubmitBtn.Position = UDim2.new(0, 15, 0, 115)
+SubmitBtn.Size = UDim2.new(0, 140, 0, 35)
+SubmitBtn.Font = Enum.Font.SourceSansBold
+SubmitBtn.Text = "Xác Nhận Key"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.TextSize = 14
+Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 6)
+
+local GetKeyBtn = Instance.new("TextButton", KeyFrame)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+GetKeyBtn.Position = UDim2.new(0, 165, 0, 115)
+GetKeyBtn.Size = UDim2.new(0, 140, 0, 35)
+GetKeyBtn.Font = Enum.Font.SourceSansBold
+GetKeyBtn.Text = "Lấy Link Key"
+GetKeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKeyBtn.TextSize = 14
+Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 6)
+
+local StatusLabel = Instance.new("TextLabel", KeyFrame)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0, 15, 0, 160)
+StatusLabel.Size = UDim2.new(1, -30, 0, 25)
+StatusLabel.Font = Enum.Font.SourceSans
+StatusLabel.Text = "Vui lòng nhập key để tiếp tục"
+StatusLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
+StatusLabel.TextSize = 13
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+    CopyLink(BLOGGER_LINK, "Lấy Key")
+    StatusLabel.TextColor3 = Color3.fromRGB(56, 189, 248)
+    StatusLabel.Text = "Đã copy link lấy key vào bảng nhớ tạm!"
+end)
+
+-- Sự kiện xác thực Key
+SubmitBtn.MouseButton1Click:Connect(function()
+    local enteredKey = KeyBoxInput.Text
+    if enteredKey == "" then
+        StatusLabel.TextColor3 = Color3.fromRGB(239, 68, 68)
+        StatusLabel.Text = "Vui lòng không để trống mã Key!"
+        return
+    end
+
+    SubmitBtn.Text = "Đang kiểm tra..."
+    task.spawn(function()
+        local isValid = CheckKeyValid(enteredKey)
+        if isValid then
+            StatusLabel.TextColor3 = Color3.fromRGB(34, 197, 94)
+            StatusLabel.Text = "Key hợp lệ! Đang mở Menu..."
+            task.wait(0.5)
+            OpenMainHub()
+        else
+            SubmitBtn.Text = "Xác Nhận Key"
+            StatusLabel.TextColor3 = Color3.fromRGB(239, 68, 68)
+            StatusLabel.Text = "Key không đúng hoặc đã hết hạn!"
+        end
+    end)
+end)
+
+-- =========================================================================
+-- 2. HÀM MỞ MENU CHÍNH & DANH SÁCH NÚT BẤM (ĐÃ ĐƯA LÊN TRÊN)
+-- =========================================================================
+local HubGuiMain, ToggleBtn, MainWindow
+
+function OpenMainHub()
+    KeyFrame:Destroy()
+
+    HubGuiMain = Instance.new("ScreenGui")
+    HubGuiMain.Name = "GaGamingCustomHub"
+    HubGuiMain.ResetOnSpawn = false
+    HubGuiMain.Parent = PlayerGui
+
+    ToggleBtn = Instance.new("ImageButton", HubGuiMain)
+    ToggleBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    ToggleBtn.BackgroundTransparency = 0.2
+    ToggleBtn.BorderColor3 = Color3.fromRGB(255, 0, 0)
+    ToggleBtn.Position = UDim2.new(0, 20, 0, 100)
+    ToggleBtn.Size = UDim2.new(0, 35, 0, 35)
+    ToggleBtn.Active = true
+    ToggleBtn.Draggable = true
+    ToggleBtn.Image = "http://www.roblox.com/asset/?id=97058668662257"
+    Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 8)
+
+    MainWindow = Instance.new("Frame", HubGuiMain)
+    MainWindow.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+    MainWindow.BorderSizePixel = 0
+    MainWindow.Position = UDim2.new(0.5, -240, 0.5, -160)
+    MainWindow.Size = UDim2.new(0, 480, 0, 320)
+    MainWindow.Active = true
+    MainWindow.Draggable = true
+    Instance.new("UICorner", MainWindow).CornerRadius = UDim.new(0, 12)
+
+    ToggleBtn.MouseButton1Click:Connect(function()
+        MainWindow.Visible = not MainWindow.Visible
+    end)
+
+    local MainTitle = Instance.new("TextLabel", MainWindow)
+    MainTitle.BackgroundTransparency = 1
+    MainTitle.Position = UDim2.new(0, 15, 0, 10)
+    MainTitle.Size = UDim2.new(1, -30, 0, 30)
+    MainTitle.Font = Enum.Font.SourceSansBold
+    MainTitle.Text = "TN GAMING - MENU HUB"
+    MainTitle.TextColor3 = Color3.fromRGB(56, 189, 248)
+    MainTitle.TextSize = 16
+    MainTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    -- Tabs Buttons
+    local Tab3Btn = Instance.new("TextButton", MainWindow)
+    Tab3Btn.BackgroundColor3 = Color3.fromRGB(34, 197, 94); Tab3Btn.Position = UDim2.new(0, 15, 0, 50); Tab3Btn.Size = UDim2.new(0, 143, 0, 35); Tab3Btn.Font = Enum.Font.SourceSansBold; Tab3Btn.Text = "Thông tin"; Tab3Btn.TextColor3 = Color3.fromRGB(255, 255, 255); Tab3Btn.TextSize = 14
+    Instance.new("UICorner", Tab3Btn).CornerRadius = UDim.new(0, 6)
+
+    local Tab1Btn = Instance.new("TextButton", MainWindow)
+    Tab1Btn.BackgroundColor3 = Color3.fromRGB(51, 65, 85); Tab1Btn.Position = UDim2.new(0, 168, 0, 50); Tab1Btn.Size = UDim2.new(0, 143, 0, 35); Tab1Btn.Font = Enum.Font.SourceSansBold; Tab1Btn.Text = "Script farm"; Tab1Btn.TextColor3 = Color3.fromRGB(255, 255, 255); Tab1Btn.TextSize = 14
+    Instance.new("UICorner", Tab1Btn).CornerRadius = UDim.new(0, 6)
+
+    local Tab2Btn = Instance.new("TextButton", MainWindow)
+    Tab2Btn.BackgroundColor3 = Color3.fromRGB(51, 65, 85); Tab2Btn.Position = UDim2.new(0, 321, 0, 50); Tab2Btn.Size = UDim2.new(0, 144, 0, 35); Tab2Btn.Font = Enum.Font.SourceSansBold; Tab2Btn.Text = "Script kaitun"; Tab2Btn.TextColor3 = Color3.fromRGB(255, 255, 255); Tab2Btn.TextSize = 14
+    Instance.new("UICorner", Tab2Btn).CornerRadius = UDim.new(0, 6)
+
+    -- Scrolling Frames
+    local ScrollTab1 = Instance.new("ScrollingFrame", MainWindow)
+    ScrollTab1.BackgroundTransparency = 1; ScrollTab1.Position = UDim2.new(0, 15, 0, 95); ScrollTab1.Size = UDim2.new(1, -30, 1, -110); ScrollTab1.CanvasSize = UDim2.new(0,0,0,0); ScrollTab1.ScrollBarThickness = 6; ScrollTab1.Visible = false
+
+    local ScrollTab2 = Instance.new("ScrollingFrame", MainWindow)
+    ScrollTab2.BackgroundTransparency = 1; ScrollTab2.Position = UDim2.new(0, 15, 0, 95); ScrollTab2.Size = UDim2.new(1, -30, 1, -110); ScrollTab2.CanvasSize = UDim2.new(0,0,0,0); ScrollTab2.ScrollBarThickness = 6; ScrollTab2.Visible = false
+
+    local ScrollTab3 = Instance.new("ScrollingFrame", MainWindow)
+    ScrollTab3.BackgroundTransparency = 1; ScrollTab3.Position = UDim2.new(0, 15, 0, 95); ScrollTab3.Size = UDim2.new(1, -30, 1, -110); ScrollTab3.CanvasSize = UDim2.new(0,0,0,0); ScrollTab3.ScrollBarThickness = 6; ScrollTab3.Visible = true
+
+    local function SwitchTab(activeTab)
+        ScrollTab3.Visible = (activeTab == 3)
+        ScrollTab1.Visible = (activeTab == 1)
+        ScrollTab2.Visible = (activeTab == 2)
+        Tab3Btn.BackgroundColor3 = (activeTab == 3) and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(51, 65, 85)
+        Tab1Btn.BackgroundColor3 = (activeTab == 1) and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(51, 65, 85)
+        Tab2Btn.BackgroundColor3 = (activeTab == 2) and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(51, 65, 85)
+    end
+
+    Tab3Btn.MouseButton1Click:Connect(function() SwitchTab(3) end)
+    Tab1Btn.MouseButton1Click:Connect(function() SwitchTab(1) end)
+    Tab2Btn.MouseButton1Click:Connect(function() SwitchTab(2) end)
+
+    local Tab3o = { Container = ScrollTab3, NextY = 0 }
+    local Tab1o = { Container = ScrollTab1, NextY = 0 }
+    local Tab2o = { Container = ScrollTab2, NextY = 0 }
+
+    local function AddButton(tab, config)
+        local btn = Instance.new("TextButton", tab.Container)
+        btn.BackgroundColor3 = config.Color or Color3.fromRGB(30, 41, 59)
+        btn.Position = UDim2.new(0, 0, 0, tab.NextY)
+        btn.Size = UDim2.new(1, -10, 0, 45)
+        btn.Font = Enum.Font.SourceSansBold
+        btn.Text = config.Name
+        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        btn.TextSize = 14
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+        btn.MouseButton1Click:Connect(function()
+            pcall(config.Callback)
+        end)
+
+        tab.NextY = tab.NextY + 55
+        tab.Container.CanvasSize = UDim2.new(0, 0, 0, tab.NextY)
+    end
+
+    -- ==========================================
+    -- ĐÃ ĐƯA TOÀN BỘ DANH SÁCH NÚT LÊN ĐẦU Ở ĐÂY CHO DỄ SỬA:
+    -- ==========================================
+
+    -- Tab 3 Content (Thông tin)
+    AddButton(Tab3o, {
+        Name = "🔑 Lấy Link Key Mới (Blogger)",
+        Color = Color3.fromRGB(168, 85, 247),
+        Callback = function()
+            CopyLink(BLOGGER_LINK, "Lấy Key")
+        end
+    })
+
+    AddButton(Tab3o, {
+        Name = "Copy Link TikTok (@idollatao)",
+        Color = Color3.fromRGB(225, 29, 72),
+        Callback = function()
+            CopyLink("https://www.tiktok.com/@idollatao?_r=1&_t=ZS-92iL4z3i2%E1%BB%B8", "TikTok")
+        end
+    })
+
+    AddButton(Tab3o, {
+        Name = "Copy Link Telegram (t.me/tngaming1)",
+        Color = Color3.fromRGB(2, 132, 199),
+        Callback = function()
+            CopyLink("https://t.me/tngaming1", "Telegram")
+        end
+    })
+
+    -- Tab 1 Content (Script Farm) - Theo đúng form thụt lề chuẩn của ông
+    AddButton(Tab1o, {
+         Name = "FLANT HUB",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/realdevMCios/test-script/refs/heads/main/flant-.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "realkidhub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Duck Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/duczsitink/Duck-Hub/refs/heads/main/main.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "ARC Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Night",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/NighthubBF.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Rubukz",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/kazzzmo/nani/refs/heads/main/Rubukkz.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "banana",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/redzx999/bananahub/refs/heads/main/main.lua"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Redz Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Ravz/v3.luau"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Redz hub v4",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Sunz/v4.luau"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Scythe Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Banana/refs/heads/main/Scythe/v3.luau"))()
+      end
+      })
+
+    AddButton(Tab1o, {
+         Name = "Comet Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Arcylic/refs/heads/main/Comet/v3.luau"))()
+      end
+      })
+
+    -- Tab 2 Content (Script Kaitun)
+    AddButton(Tab2o, {
+         Name = "Teddy hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub-kaitunBF.lua"))()
+      end
+      })
+
+    AddButton(Tab2o, {
+         Name = "Mos Hub",
+        Callback = function()
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/MosHubLoader/MosKaitun/refs/heads/main/BloxFruitKaiGod"))()
+      end
+      })
+
+    AddButton(Tab2o, {
+         Name = "Kaitunboss",
+        Callback = function()
+            getgenv().config = {
+                ["Team"] = "Pirates",
+                ["Boss"] = "ripindra"
+            }
+	      loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BaconHub/hack/refs/heads/main/Kaitunboss.lua"))()
+      end
+      })
+end
+
+AddButton(Tab1o, {
+     Name = "ARC Hub",
+    Callback = function()
+	  loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
+  end
+  })
