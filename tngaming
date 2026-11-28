@@ -9,23 +9,28 @@ local SUPABASE_URL = "https://gfkadwepacfldchaabsn.supabase.co"
 local SUPABASE_KEY = "sb_publishable_zqcU8OR7rabp_KrzGyvBuw_MOcPaljs"
 local BLOGGER_LINK = "https://tieb0iedbd8uhsb.blogspot.com/2026/10/gagaming-vuot-link-lay-key-box-sizing_01383317790.html?m=1"
 
--- Hàm kiểm tra Key trên Supabase (Đã fix tự động xóa khoảng trắng thừa khi copy trên điện thoại)
+-- Hàm kiểm tra Key trên Supabase (Đã tối ưu hóa chống lỗi URL Encode và tự động xóa khoảng trắng)
 local function CheckKeyValid(inputKey)
-    -- Tự động cắt bỏ khoảng trắng thừa ở đầu và cuối chuỗi key
+    if not inputKey then return false end
     inputKey = inputKey:match("^%s*(.-)%s*$")
+    if inputKey == "" then return false end
     
-    local url = SUPABASE_URL .. "/rest/v1/keys?key_code=eq." .. inputKey .. "&select=key_code"
+    local url = SUPABASE_URL .. "/rest/v1/keys?key_code=eq." .. HttpService:UrlEncode(inputKey) .. "&select=key_code"
     
     local success, response = pcall(function()
         return game:HttpGet(url, true, {
             ["apikey"] = SUPABASE_KEY,
-            ["Authorization"] = "Bearer " .. SUPABASE_KEY
+            ["Authorization"] = "Bearer " .. SUPABASE_KEY,
+            ["Content-Type"] = "application/json"
         })
     end)
     
     if success and response then
-        local data = HttpService:JSONDecode(response)
-        if type(data) == "table" and #data > 0 then
+        local decodeSuccess, data = pcall(function()
+            return HttpService:JSONDecode(response)
+        end)
+        
+        if decodeSuccess and type(data) == "table" and #data > 0 then
             return true
         end
     end
@@ -381,10 +386,3 @@ function OpenMainHub()
         end
     })
 end
-
-   AddButton(Tab1o, {
-     Name = "ARC Hub",
-    Callback = function()
-	  loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
-  end
-  })
