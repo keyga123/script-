@@ -9,8 +9,11 @@ local SUPABASE_URL = "https://gfkadwepacfldchaabsn.supabase.co"
 local SUPABASE_KEY = "sb_publishable_zqcU8OR7rabp_KrzGyvBuw_MOcPaljs"
 local BLOGGER_LINK = "https://tieb0iedbd8uhsb.blogspot.com/2026/10/gagaming-vuot-link-lay-key-box-sizing_01383317790.html?m=1"
 
--- Hàm kiểm tra Key trên Supabase
+-- Hàm kiểm tra Key trên Supabase (Đã fix tự động xóa khoảng trắng thừa khi copy trên điện thoại)
 local function CheckKeyValid(inputKey)
+    -- Tự động cắt bỏ khoảng trắng thừa ở đầu và cuối chuỗi key
+    inputKey = inputKey:match("^%s*(.-)%s*$")
+    
     local url = SUPABASE_URL .. "/rest/v1/keys?key_code=eq." .. inputKey .. "&select=key_code"
     
     local success, response = pcall(function()
@@ -77,7 +80,7 @@ KeyBoxInput.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
 KeyBoxInput.Position = UDim2.new(0, 15, 0, 60)
 KeyBoxInput.Size = UDim2.new(1, -30, 0, 40)
 KeyBoxInput.Font = Enum.Font.SourceSans
-KeyBoxInput.PlaceholderText = "Nhập mã Key 24h của bạn..."
+KeyBoxInput.PlaceholderText = "Nhập mã Key của bạn..."
 KeyBoxInput.Text = ""
 KeyBoxInput.TextColor3 = Color3.fromRGB(255, 255, 255)
 KeyBoxInput.TextSize = 14
@@ -144,7 +147,7 @@ SubmitBtn.MouseButton1Click:Connect(function()
 end)
 
 -- =========================================================================
--- 2. HÀM MỞ MENU CHÍNH & DANH SÁCH NÚT BẤM (ĐÃ ĐƯA LÊN TRÊN)
+-- 2. HÀM MỞ MENU CHÍNH & DANH SÁCH NÚT BẤM
 -- =========================================================================
 local HubGuiMain, ToggleBtn, MainWindow
 
@@ -249,10 +252,6 @@ function OpenMainHub()
         tab.Container.CanvasSize = UDim2.new(0, 0, 0, tab.NextY)
     end
 
-    -- ==========================================
-    -- ĐÃ ĐƯA TOÀN BỘ DANH SÁCH NÚT LÊN ĐẦU Ở ĐÂY CHO DỄ SỬA:
-    -- ==========================================
-
     -- Tab 3 Content (Thông tin)
     AddButton(Tab3o, {
         Name = "🔑 Lấy Link Key Mới (Blogger)",
@@ -278,112 +277,112 @@ function OpenMainHub()
         end
     })
 
-    -- Tab 1 Content (Script Farm) - Theo đúng form thụt lề chuẩn của ông
+    -- Tab 1 Content (Script Farm)
     AddButton(Tab1o, {
-         Name = "FLANT HUB",
+        Name = "FLANT HUB",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/realdevMCios/test-script/refs/heads/main/flant-.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/realdevMCios/test-script/refs/heads/main/flant-.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "realkidhub",
+        Name = "realkidhub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Duck Hub",
+        Name = "Duck Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/duczsitink/Duck-Hub/refs/heads/main/main.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/duczsitink/Duck-Hub/refs/heads/main/main.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "ARC Hub",
+        Name = "ARC Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Night",
+        Name = "Night",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/NighthubBF.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/NighthubBF.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Rubukz",
+        Name = "Rubukz",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/kazzzmo/nani/refs/heads/main/Rubukkz.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/kazzzmo/nani/refs/heads/main/Rubukkz.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "banana",
+        Name = "banana",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/redzx999/bananahub/refs/heads/main/main.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/redzx999/bananahub/refs/heads/main/main.lua"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Redz Hub",
+        Name = "Redz Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Ravz/v3.luau"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Ravz/v3.luau"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Redz hub v4",
+        Name = "Redz hub v4",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Sunz/v4.luau"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz-Hub/refs/heads/main/Sunz/v4.luau"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Scythe Hub",
+        Name = "Scythe Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Banana/refs/heads/main/Scythe/v3.luau"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Banana/refs/heads/main/Scythe/v3.luau"))()
+        end
+    })
 
     AddButton(Tab1o, {
-         Name = "Comet Hub",
+        Name = "Comet Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Arcylic/refs/heads/main/Comet/v3.luau"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Arcylic/refs/heads/main/Comet/v3.luau"))()
+        end
+    })
 
     -- Tab 2 Content (Script Kaitun)
     AddButton(Tab2o, {
-         Name = "Teddy hub",
+        Name = "Teddy hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub-kaitunBF.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub-kaitunBF.lua"))()
+        end
+    })
 
     AddButton(Tab2o, {
-         Name = "Mos Hub",
+        Name = "Mos Hub",
         Callback = function()
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/MosHubLoader/MosKaitun/refs/heads/main/BloxFruitKaiGod"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/MosHubLoader/MosKaitun/refs/heads/main/BloxFruitKaiGod"))()
+        end
+    })
 
     AddButton(Tab2o, {
-         Name = "Kaitunboss",
+        Name = "Kaitunboss",
         Callback = function()
             getgenv().config = {
                 ["Team"] = "Pirates",
                 ["Boss"] = "ripindra"
             }
-	      loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BaconHub/hack/refs/heads/main/Kaitunboss.lua"))()
-      end
-      })
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BaconHub/hack/refs/heads/main/Kaitunboss.lua"))()
+        end
+    })
 end
 
-AddButton(Tab1o, {
+   AddButton(Tab1o, {
      Name = "ARC Hub",
     Callback = function()
 	  loadstring(game:HttpGet("https://luaegis.net/scripts/v4/loaders/f4c0252a-28e4-487c-9cbb-0f45aa6aa629.lua"))()
